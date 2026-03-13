@@ -57,6 +57,11 @@ python3 socket_state_view.py --summary
 python3 socket_state_view.py --process
 ```
 
+### Output as JSON
+```bash
+python3 socket_state_view.py --json
+```
+
 ## Output format
 
 ```

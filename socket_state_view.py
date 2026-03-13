@@ -204,6 +204,27 @@ def display_summary(sockets):
     print(f"\nTotal sockets: {len(sockets)}\n")
 
 
+def output_json(sockets, show_process=False):
+    """Output socket information in JSON format."""
+    import json
+    output = []
+    for sock in sockets:
+        local_ip, local_port = parse_hex_address(sock["local"]) if sock["type"] in ("tcp", "udp") else parse_hex_address_v6(sock["local"])
+        remote_ip, remote_port = parse_hex_address(sock["remote"]) if sock["type"] in ("tcp", "udp") else parse_hex_address_v6(sock["remote"])
+        entry = {
+            "local_address": f"{local_ip}:{local_port}" if local_ip else sock["local"],
+            "remote_address": f"{remote_ip}:{remote_port}" if remote_ip else sock["remote"],
+            "state": get_socket_state(sock["state"]),
+            "protocol": sock["type"].upper(),
+            "inode": sock["inode"],
+            "uid": sock["uid"],
+        }
+        if show_process:
+            entry["process"] = get_process_for_socket(sock["inode"])
+        output.append(entry)
+    print(json.dumps(output, indent=2))
+
+
 def watch_mode(interval, state_filter=None, port_filter=None, protocol_filter=None, show_process=False):
     """Continuously monitor socket states."""
     print(f"Monitoring sockets every {interval} seconds. Press Ctrl+C to stop.\n")
@@ -241,6 +262,7 @@ Examples:
     parser.add_argument("-i", "--interval", type=int, default=2, help="Watch interval in seconds")
     parser.add_argument("--summary", action="store_true", help="Show summary statistics")
     parser.add_argument("--process", action="store_true", help="Show owning process for each socket")
+    parser.add_argument("--json", action="store_true", help="Output in JSON format")
     args = parser.parse_args()
 
     state_filter = None
@@ -268,7 +290,9 @@ Examples:
     else:
         sockets = collect_sockets(tcp=True, udp=args.udp, ipv6=ipv6)
         filtered = filter_sockets(sockets, state_filter, port_filter, protocol_filter)
-        if args.summary:
+        if args.json:
+            output_json(filtered, args.process)
+        elif args.summary:
             display_summary(filtered)
         else:
             display_sockets(filtered, args.process)
