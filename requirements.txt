@@ -1,0 +1,8 @@
+# No external dependencies required
+# This tool uses only Python standard library modules:
+# - argparse
+# - os
+# - sys
+# - time
+# - collections
+# - datetime
